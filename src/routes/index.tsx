@@ -4,6 +4,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
+  Check,
+  ShieldCheck,
+  Target,
   Plus,
   ReceiptText,
   Sparkles,
@@ -16,7 +19,7 @@ import { SavingsGoalPanel } from "@/components/savings-goal";
 import { SmartAlerts } from "@/components/smart-alerts";
 import { useAppActions } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { formatEntryDate, formatINR, getTotals, sortEntriesNewest } from "@/lib/money";
+import { formatEntryDate, formatINR, getSmartAlerts, getTotals, sortEntriesNewest } from "@/lib/money";
 import { useMoney } from "@/lib/money-store";
 import { cn } from "@/lib/utils";
 
@@ -37,13 +40,44 @@ export const Route = createFileRoute("/")({
 });
 
 function Dashboard() {
-  const { entries } = useMoney();
-  const { openEntry } = useAppActions();
+  const { entries, goal } = useMoney();
+  const { openEntry, openGoal } = useAppActions();
   const totals = getTotals(entries);
   const recentEntries = sortEntriesNewest(entries).slice(0, 5);
+  const steps = [
+    { label: "Record money received", detail: "Start with your pocket money", done: entries.some((entry) => entry.type === "in"), action: () => openEntry(undefined, "in") },
+    { label: "Log your first expense", detail: "See where your money goes", done: entries.some((entry) => entry.type === "out"), action: () => openEntry() },
+    { label: "Choose a savings goal", detail: "Turn a wish into a daily plan", done: Boolean(goal), action: openGoal },
+  ];
+  const completed = steps.filter((step) => step.done).length;
+  const focus = getSmartAlerts(entries, goal)[0];
 
   return (
     <div className="space-y-5 lg:space-y-6">
+      <section className="welcome-panel rounded-2xl p-5 sm:p-6" aria-labelledby="daily-focus-heading">
+        <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 text-xs font-semibold tracking-widest text-primary"><Sparkles className="size-3.5" /> SMALL STEPS. BIG POSSIBILITIES.</p>
+            <h2 id="daily-focus-heading" className="mt-3 font-display text-xl font-semibold tracking-tight sm:text-2xl">{completed < 3 ? "Make your money go further." : "A little progress, every day."}</h2>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">{completed < 3 ? "Build a clear picture of your pocket money. Start with three simple steps — no account needed." : focus?.message}</p>
+          </div>
+          <span className="hidden size-20 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary sm:flex" aria-hidden="true"><Target className="size-10" strokeWidth={1.25} /></span>
+        </div>
+        {completed < 3 ? (
+          <div className="mt-5">
+            <div className="mb-3 flex items-center justify-between text-xs"><span className="font-medium">Your getting-started checklist</span><span className="text-muted-foreground">{completed} of 3 complete</span></div>
+            <div className="grid gap-2 md:grid-cols-3">
+              {steps.map((step, index) => (
+                <button key={step.label} type="button" onClick={step.action} disabled={step.done} className="setup-step flex items-center gap-3 rounded-xl border border-border bg-background/35 p-3 text-left disabled:opacity-70">
+                  <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold", step.done ? "bg-positive/15 text-positive" : "bg-accent text-accent-foreground")}>{step.done ? <Check className="size-4" /> : `0${index + 1}`}</span>
+                  <span className="min-w-0 flex-1"><span className="block text-xs font-semibold">{step.label}</span><span className="mt-1 block text-[0.7rem] text-muted-foreground">{step.done ? "Complete" : step.detail}</span></span>
+                  {!step.done ? <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" /> : null}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-3.5 text-positive" /> Your entries stay private in this browser.</p>}
+      </section>
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Money overview">
         <article className="glass-card glow-card rounded-2xl p-5 sm:p-6">
           <div className="relative z-10">
@@ -57,11 +91,11 @@ function Dashboard() {
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-xl bg-muted/55 p-3">
                 <p className="flex items-center gap-1.5 text-[0.68rem] text-muted-foreground"><ArrowDownLeft className="size-3 text-positive" /> Money received</p>
-                <p className="mt-1.5 text-sm font-semibold text-positive"><AnimatedAmount value={totals.received} maximumFractionDigits={0} /></p>
+                <p className="mt-1.5 text-sm font-semibold text-positive"><AnimatedAmount value={totals.received} /></p>
               </div>
               <div className="rounded-xl bg-muted/55 p-3">
                 <p className="flex items-center gap-1.5 text-[0.68rem] text-muted-foreground"><ArrowUpRight className="size-3 text-primary" /> Money spent</p>
-                <p className="mt-1.5 text-sm font-semibold"><AnimatedAmount value={totals.spent} maximumFractionDigits={0} /></p>
+                <p className="mt-1.5 text-sm font-semibold"><AnimatedAmount value={totals.spent} /></p>
               </div>
             </div>
             <Button onClick={() => openEntry()} variant="outline" className="mt-5 w-full rounded-full border-border bg-input hover:bg-secondary">
@@ -136,7 +170,7 @@ function Dashboard() {
                     </div>
                   </div>
                   <p className={cn("text-xs font-semibold", entry.type === "in" && "text-positive")}>
-                    {entry.type === "in" ? "+" : "−"}{formatINR(entry.amount, 0)}
+                    {entry.type === "in" ? "+" : "−"}{formatINR(entry.amount)}
                   </p>
                 </li>
               ))}

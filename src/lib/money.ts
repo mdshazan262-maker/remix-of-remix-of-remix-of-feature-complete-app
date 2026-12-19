@@ -97,6 +97,8 @@ export function parseEntryForm(values: EntryFormValues, today = todayISO()): Ent
 
   if (!values.amount.trim()) errors.amount = "Enter an amount.";
   else if (!Number.isFinite(amount) || amount <= 0) errors.amount = "Amount must be greater than zero.";
+  else if (amount < 0.01) errors.amount = "Amount must be at least ₹0.01.";
+  else if (!Number.isSafeInteger(Math.round(amount * 100))) errors.amount = "Enter a smaller amount.";
 
   if (values.note.trim().length > 80) errors.note = "Keep the note to 80 characters or fewer.";
 
@@ -120,6 +122,8 @@ export function parseGoalForm(values: GoalFormValues, today = todayISO()): GoalP
 
   if (!values.target.trim()) errors.target = "Enter your savings target.";
   else if (!Number.isFinite(target) || target <= 0) errors.target = "Target must be greater than zero.";
+  else if (target < 0.01) errors.target = "Target must be at least ₹0.01.";
+  else if (!Number.isSafeInteger(Math.round(target * 100))) errors.target = "Enter a smaller target.";
 
   if (!values.date) errors.date = "Choose a target date.";
   else if (!isValidISODate(values.date)) errors.date = "Enter a real calendar date.";
@@ -141,15 +145,15 @@ export function sortEntriesNewest(entries: MoneyEntry[]): MoneyEntry[] {
 }
 
 export function getTotals(entries: MoneyEntry[]) {
-  return entries.reduce(
+  const paise = entries.reduce(
     (totals, entry) => {
-      if (entry.type === "in") totals.received += entry.amount;
-      else totals.spent += entry.amount;
-      totals.balance = totals.received - totals.spent;
+      if (entry.type === "in") totals.received += Math.round(entry.amount * 100);
+      else totals.spent += Math.round(entry.amount * 100);
       return totals;
     },
-    { received: 0, spent: 0, balance: 0 },
+    { received: 0, spent: 0 },
   );
+  return { received: paise.received / 100, spent: paise.spent / 100, balance: (paise.received - paise.spent) / 100 };
 }
 
 export interface CategoryAmount {
@@ -182,7 +186,7 @@ export function getSavingsMetrics(entries: MoneyEntry[], goal: SavingsGoal | nul
 
   const balance = getTotals(entries).balance;
   const saved = Math.max(0, balance);
-  const remaining = Math.max(0, goal.target - saved);
+  const remaining = Math.max(0, Math.round((goal.target - saved) * 100) / 100);
   const daysRemaining = Math.max(0, daysBetween(today, goal.date));
   const progress = Math.min(100, (saved / goal.target) * 100);
   const dailyAmount = remaining === 0 ? 0 : daysRemaining === 0 ? remaining : remaining / daysRemaining;

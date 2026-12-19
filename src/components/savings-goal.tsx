@@ -33,14 +33,14 @@ export function SavingsGoalPanel({ detailed = false }: { detailed?: boolean }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs text-muted-foreground">Target amount</p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight">{formatINR(goal.target, 0)}</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight">{formatINR(goal.target)}</p>
         </div>
         <button type="button" onClick={openGoal} className="icon-button size-9" aria-label="Edit savings goal">
           <Pencil className="size-3.5" />
         </button>
       </div>
       <div className="mt-5 flex items-center justify-between gap-3 text-xs">
-        <span className="text-muted-foreground">{formatINR(metrics.saved, 0)} saved</span>
+        <span className="text-muted-foreground">{formatINR(metrics.saved)} saved</span>
         <span className="font-medium">{Math.round(metrics.progress)}%</span>
       </div>
       <div
@@ -56,7 +56,7 @@ export function SavingsGoalPanel({ detailed = false }: { detailed?: boolean }) {
       <div className="mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-xl bg-muted/65 p-3">
           <p className="text-[0.68rem] text-muted-foreground">Still needed</p>
-          <p className="mt-1 text-sm font-semibold">{formatINR(metrics.remaining, 0)}</p>
+          <p className="mt-1 text-sm font-semibold">{formatINR(metrics.remaining)}</p>
         </div>
         <div className="rounded-xl bg-muted/65 p-3">
           <p className="text-[0.68rem] text-muted-foreground">Daily plan</p>

@@ -27,10 +27,11 @@ import { cn } from "@/lib/utils";
 interface EntryDialogProps {
   open: boolean;
   entry: MoneyEntry | null;
+  initialType: EntryType;
   onOpenChange: (open: boolean) => void;
 }
 
-export function EntryDialog({ open, entry, onOpenChange }: EntryDialogProps) {
+export function EntryDialog({ open, entry, initialType, onOpenChange }: EntryDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto border-border bg-popover text-popover-foreground sm:max-w-lg">
@@ -40,17 +41,17 @@ export function EntryDialog({ open, entry, onOpenChange }: EntryDialogProps) {
             Record money received or spent. Your dashboard updates as soon as you save.
           </DialogDescription>
         </DialogHeader>
-        {open ? <EntryForm key={entry?.id ?? "new"} entry={entry} onSaved={() => onOpenChange(false)} /> : null}
+        {open ? <EntryForm key={entry?.id ?? "new"} entry={entry} initialType={initialType} onSaved={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
   );
 }
 
-function EntryForm({ entry, onSaved }: { entry: MoneyEntry | null; onSaved: () => void }) {
+function EntryForm({ entry, initialType, onSaved }: { entry: MoneyEntry | null; initialType: EntryType; onSaved: () => void }) {
   const { addEntry, updateEntry } = useMoney();
   const [date, setDate] = useState(entry?.date ?? todayISO());
-  const [type, setType] = useState<EntryType>(entry?.type ?? "out");
-  const [category, setCategory] = useState(entry?.category ?? CATEGORY_OPTIONS.out[0]);
+  const [type, setType] = useState<EntryType>(entry?.type ?? initialType);
+  const [category, setCategory] = useState(entry?.category ?? CATEGORY_OPTIONS[initialType][0]);
   const [amount, setAmount] = useState(entry?.amount.toString() ?? "");
   const [note, setNote] = useState(entry?.note ?? "");
   const [errors, setErrors] = useState<Partial<Record<EntryField, string>>>({});

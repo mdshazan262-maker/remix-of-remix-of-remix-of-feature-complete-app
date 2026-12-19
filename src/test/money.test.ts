@@ -4,6 +4,7 @@ import {
   getCategoryBreakdown,
   getSavingsMetrics,
   getSmartAlerts,
+  getTotals,
   parseEntryForm,
   parseGoalForm,
   sortEntriesNewest,
@@ -24,6 +25,15 @@ function entry(overrides: Partial<MoneyEntry> = {}): MoneyEntry {
 }
 
 describe("entry validation", () => {
+  it("rejects amounts below one paise instead of saving a zero entry", () => {
+    const result = parseEntryForm({ date: "2026-12-18", type: "out", category: "Travel", amount: "0.001", note: "" }, "2026-12-18");
+    expect(result).toEqual({ success: false, errors: { amount: "Amount must be at least ₹0.01." } });
+  });
+
+  it("rejects amounts that cannot safely be represented in paise", () => {
+    const result = parseEntryForm({ date: "2026-12-18", type: "out", category: "Travel", amount: "1e308", note: "" }, "2026-12-18");
+    expect(result.success).toBe(false);
+  });
   it("rejects blank and negative amounts", () => {
     const blank = parseEntryForm({ date: "2026-12-18", type: "out", category: "Travel", amount: "", note: "" }, "2026-12-18");
     const negative = parseEntryForm({ date: "2026-12-18", type: "out", category: "Travel", amount: "-10", note: "" }, "2026-12-18");
@@ -57,6 +67,20 @@ describe("history ordering", () => {
 });
 
 describe("goal and smart alert calculations", () => {
+  it("rejects a target below one paise", () => {
+    expect(parseGoalForm({ target: "0.001", date: "2026-12-18" }, "2026-12-18")).toEqual({ success: false, errors: { target: "Target must be at least ₹0.01." } });
+  });
+
+  it("keeps decimal money totals and remaining savings exact", () => {
+    const entries = [entry({ type: "in", category: "Gift", amount: 0.1 }), entry({ type: "in", category: "Gift", amount: 0.2 }), entry({ amount: 0.3 })];
+    expect(getTotals(entries)).toEqual({ received: 0.3, spent: 0.3, balance: 0 });
+    expect(getSavingsMetrics(entries, { target: 0.5, date: "2026-12-20" }, "2026-12-18")?.remaining).toBe(0.5);
+  });
+
+  it("includes today and the preceding six days in weekly spending", () => {
+    const entries = [entry({ date: "2026-12-12", amount: 25 }), entry({ date: "2026-12-18", amount: 75 }), entry({ date: "2026-12-11", amount: 500 })];
+    expect(getSmartAlerts(entries, null, "2026-12-18")[2]?.message).toBe("You spent ₹100 this week, including today and the previous 6 days.");
+  });
   it("calculates the remaining amount, days and daily saving from the balance", () => {
     const entries = [entry({ type: "in", category: "Pocket money", amount: 900 }), entry({ amount: 100 })];
     const metrics = getSavingsMetrics(entries, { target: 2000, date: "2027-01-07" }, "2026-12-18");

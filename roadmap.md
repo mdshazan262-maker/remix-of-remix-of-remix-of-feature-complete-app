@@ -1,7 +1,7 @@
 # MoneyWise roadmap
 
-- [x] Read the project brief and reference UI.
-- [x] Build the responsive MoneyWise dashboard and navigation.
-- [x] Complete F1–F6 with validated browser-only entries, history, editing, filters, goals and alerts.
-- [x] Verify calculations, validation, persistence and phone layout.
-- [x] Update the project README with features and tools used.
+- [x] Review the current tracker, tests and desktop/phone experience.
+- [x] Refine the dashboard with guided setup and a useful daily focus.
+- [x] Improve phone controls, chart completeness and money precision.
+- [x] Harden validation and browser-storage failure handling with tests.
+- [x] Verify entry, goal, editing, filtering, deletion and refresh flows on desktop and phone.

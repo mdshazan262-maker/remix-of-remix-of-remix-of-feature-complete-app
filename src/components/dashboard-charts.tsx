@@ -75,12 +75,12 @@ export function SpendingDonut({ entries }: { entries: MoneyEntry[] }) {
         </ClientOnly>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <IndianRupee className="size-3.5 text-muted-foreground" />
-          <span className="mt-0.5 max-w-24 truncate text-sm font-semibold">{formatINR(total, 0)}</span>
+          <span className="mt-0.5 max-w-24 truncate text-sm font-semibold">{formatINR(total)}</span>
           <span className="text-[0.65rem] text-muted-foreground">total spent</span>
         </div>
       </div>
       <ul className="mt-3 space-y-2">
-        {breakdown.slice(0, 4).map((item, index) => (
+        {breakdown.map((item, index) => (
           <li key={item.category} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs">
             <span
               className="size-2 rounded-full"

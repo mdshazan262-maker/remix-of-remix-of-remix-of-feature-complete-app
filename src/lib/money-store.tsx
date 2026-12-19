@@ -37,7 +37,7 @@ export function MoneyProvider({ children }: { children: ReactNode }) {
         if (isStoredGoal(stored.goal)) setGoal(stored.goal);
       }
     } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
+      toast.error("Saved data could not be opened. Check this browser’s storage settings before adding entries.");
     } finally {
       setHasLoaded(true);
     }
@@ -54,7 +54,12 @@ export function MoneyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const syncOtherTab = (event: StorageEvent) => {
-      if (event.key !== STORAGE_KEY || !event.newValue) return;
+      if (event.key !== STORAGE_KEY && event.key !== null) return;
+      if (!event.newValue) {
+        setEntries([]);
+        setGoal(null);
+        return;
+      }
       try {
         const stored = JSON.parse(event.newValue) as { entries?: unknown; goal?: unknown };
         setEntries(Array.isArray(stored.entries) ? stored.entries.filter(isStoredEntry) : []);

@@ -134,7 +134,7 @@ function EntriesPage() {
               {filteredEntries.length} {filteredEntries.length === 1 ? "record" : "records"}{hasFilters ? " match your filters" : ", newest first"}
             </p>
           </div>
-          <Button onClick={() => openEntry()} className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85">
+          <Button onClick={() => openEntry()} aria-label="Add history entry" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/85">
             <Plus className="size-4" /><span className="hidden sm:inline">Add entry</span>
           </Button>
         </div>

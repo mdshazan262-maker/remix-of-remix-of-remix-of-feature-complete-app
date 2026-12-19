@@ -32,6 +32,9 @@ There is no account, backend server, analytics tracker or AI service in the app.
 
 ## Look and feel
 
+- **Guided first use:** a three-step dashboard checklist helps you record money received, log an expense and set a savings goal. The income shortcut opens the correct entry type automatically.
+- **Daily focus:** once setup is complete, the dashboard highlights your calculated savings plan. Rupee amounts retain paise in totals, recent entries and savings progress.
+- **Keyboard and phone clarity:** a skip-to-content link, named icon buttons, clearer supporting text and larger form text make the tracker easier to use.
 - **Glass bottom bar (phones):** a frosted glass pill with a clear glass drop on the active tab. Press and slide along it and the drop follows your finger, then settles on the tab you release over.
 - **Animations:** cards rise into focus when a page opens, amounts count up from zero, history rows slide in one by one, and the savings bar fills with a passing shine. All motion is brief and switches off when the device is set to reduce motion.
 
@@ -53,6 +56,10 @@ There is no account, backend server, analytics tracker or AI service in the app.
 - **Google Fonts (Manrope)** — interface typography.
 
 No passwords, API keys, secrets or paid services are required by the app.
+
+## Verification
+
+The test suite covers validation, exact decimal totals, savings plans, seven-day spending, history ordering, blocked browser storage, cross-tab record removal and dashboard routing. Browser checks exercise guided setup, entry validation, goals, refresh persistence, search, editing, delete confirmation, phone navigation and data-settings confirmation.
 
 ## Submission checklist
 

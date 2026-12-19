@@ -35,12 +35,12 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Toaster } from "@/components/ui/sonner";
-import type { MoneyEntry } from "@/lib/money";
+import type { EntryType, MoneyEntry } from "@/lib/money";
 import { useMoney } from "@/lib/money-store";
 import { cn } from "@/lib/utils";
 
 interface AppActions {
-  openEntry: (entry?: MoneyEntry) => void;
+  openEntry: (entry?: MoneyEntry, initialType?: EntryType) => void;
   openGoal: () => void;
 }
 
@@ -72,6 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pageCopy = PAGE_COPY[pathname] ?? PAGE_COPY["/"]!;
   const [entryOpen, setEntryOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState<MoneyEntry | null>(null);
+  const [initialEntryType, setInitialEntryType] = useState<EntryType>("out");
   const [goalOpen, setGoalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -205,14 +206,16 @@ export function AppShell({ children }: { children: ReactNode }) {
     suppressMobileNavClick.current = false;
   };
 
-  const openEntry = (entry?: MoneyEntry) => {
+  const openEntry = (entry?: MoneyEntry, initialType: EntryType = "out") => {
     setEditingEntry(entry ?? null);
+    setInitialEntryType(initialType);
     setEntryOpen(true);
   };
 
   return (
     <AppActionsContext.Provider value={{ openEntry, openGoal: () => setGoalOpen(true) }}>
       <div className="app-background min-h-screen lg:p-6">
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <div className="app-frame mx-auto flex min-h-screen max-w-[1600px] overflow-hidden border-border lg:min-h-[calc(100vh-3rem)] lg:rounded-[1.75rem] lg:border">
           <aside className="hidden w-56 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-4 py-6 lg:flex xl:w-60 xl:px-5">
             <Brand />
@@ -255,6 +258,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </button>
                   <Button
                     onClick={() => openEntry()}
+                    aria-label="Add entry"
                     className="rounded-full bg-primary px-3 text-primary-foreground hover:bg-primary/85 sm:px-4"
                   >
                     <Plus className="size-4" />
@@ -291,7 +295,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </nav>
             </header>
 
-            <main className="p-4 pb-28 sm:p-6 sm:pb-28 lg:p-7 lg:pb-8">{children}</main>
+            <main id="main-content" tabIndex={-1} className="p-4 pb-28 outline-hidden sm:p-6 sm:pb-28 lg:p-7 lg:pb-8">{children}</main>
           </div>
         </div>
 
@@ -361,7 +365,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </SheetContent>
       </Sheet>
 
-      <EntryDialog open={entryOpen} entry={editingEntry} onOpenChange={setEntryOpen} />
+      <EntryDialog open={entryOpen} entry={editingEntry} initialType={initialEntryType} onOpenChange={setEntryOpen} />
 
       <Dialog open={goalOpen} onOpenChange={setGoalOpen}>
         <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-md">
@@ -403,6 +407,7 @@ function Navigation({ pathname, onNavigate }: { pathname: string; onNavigate?: (
             to={item.to}
             onClick={onNavigate}
             activeOptions={{ exact: item.to === "/" }}
+            aria-current={active ? "page" : undefined}
             className={cn(
               "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
               active
