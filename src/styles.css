@@ -240,7 +240,7 @@ button:active:not(:disabled) {
 
 /* Cards slide up and come into focus when a page opens, one after another. */
 .glass-card {
-  animation: card-rise 380ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation: card-rise 160ms cubic-bezier(0.2, 0.9, 0.25, 1);
   transition:
     border-color 220ms ease,
     translate 260ms cubic-bezier(0.2, 0.9, 0.25, 1),
@@ -248,15 +248,15 @@ button:active:not(:disabled) {
 }
 
 .glass-card:nth-child(2) {
-  animation-delay: 45ms;
+  animation-delay: 0ms;
 }
 
 .glass-card:nth-child(3) {
-  animation-delay: 90ms;
+  animation-delay: 0ms;
 }
 
 .glass-card:nth-child(n + 4) {
-  animation-delay: 135ms;
+  animation-delay: 0ms;
 }
 
 @media (hover: hover) {
@@ -269,45 +269,39 @@ button:active:not(:disabled) {
 
 @keyframes card-rise {
   from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.965);
+    opacity: 0.85;
+    transform: translateY(6px);
   }
 }
 
 /* Rows of a list drop in one by one. */
 .glass-card li {
-  animation: row-in 280ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation: row-in 120ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
-.glass-card li:nth-child(1) { animation-delay: 80ms; }
-.glass-card li:nth-child(2) { animation-delay: 115ms; }
-.glass-card li:nth-child(3) { animation-delay: 150ms; }
-.glass-card li:nth-child(4) { animation-delay: 185ms; }
-.glass-card li:nth-child(5) { animation-delay: 220ms; }
-.glass-card li:nth-child(n + 6) { animation-delay: 255ms; }
 
 @keyframes row-in {
   from {
-    opacity: 0;
-    transform: translateX(-16px);
+    opacity: 0.85;
+    transform: translateX(-4px);
   }
 }
 
 /* The page title slides in each time you switch pages. */
 .title-enter {
-  animation: title-in 300ms cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+  animation: title-in 140ms cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 
 @keyframes title-in {
   from {
-    opacity: 0;
-    transform: translateX(-14px);
+    opacity: 0.9;
+    transform: translateX(-4px);
   }
 }
 
 /* The soft glow in the corner of highlighted cards slowly breathes. */
 .glow-card::after {
-  animation: glow-breathe 7s ease-in-out infinite alternate;
+  animation: glow-breathe 400ms ease-out;
 }
 
 @keyframes glow-breathe {
@@ -383,7 +377,7 @@ button:active:not(:disabled) {
   position: relative;
   overflow: hidden;
   transform-origin: left;
-  animation: progress-grow 650ms cubic-bezier(0.22, 0.8, 0.3, 1) 60ms backwards;
+  animation: progress-grow 180ms cubic-bezier(0.22, 0.8, 0.3, 1);
   transition: width 300ms ease;
 }
 
@@ -392,7 +386,7 @@ button:active:not(:disabled) {
   inset: 0;
   background: linear-gradient(100deg, transparent 30%, color-mix(in oklch, var(--foreground) 55%, transparent) 50%, transparent 70%);
   content: "";
-  animation: progress-shine 800ms ease-out 450ms backwards;
+  animation: progress-shine 240ms ease-out;
   transform: translateX(110%);
 }
 
@@ -420,7 +414,7 @@ button:active:not(:disabled) {
 }
 
 .mobile-glass-nav {
-  animation: nav-rise 420ms cubic-bezier(0.3, 1.36, 0.42, 1) backwards;
+  animation: nav-rise 160ms cubic-bezier(0.3, 1.36, 0.42, 1);
   bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
   isolation: isolate;
   border-radius: 9999px;
@@ -565,4 +559,12 @@ button:active:not(:disabled) {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+@media (max-width: 1023px) {
+  .glass-card {
+    backdrop-filter: none;
+    background: linear-gradient(150deg, var(--glass-sheen), transparent 42%), var(--panel);
+  }
+  .glow-card::after { filter: blur(28px); }
 }

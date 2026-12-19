@@ -10,8 +10,8 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    // Fetch a page's code as soon as a finger or pointer lands on its link, so it opens at once.
-    defaultPreload: "intent",
+    // The four small local pages preload when their navigation links enter view.
+    defaultPreload: "viewport",
     defaultPreloadDelay: 0,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,

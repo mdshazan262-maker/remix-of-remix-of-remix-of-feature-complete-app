@@ -12,6 +12,26 @@ function Probe() {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); window.localStorage.clear(); });
 
 describe("browser records", () => {
+  it("preserves unreadable data rather than overwriting it on opening", async () => {
+    window.localStorage.setItem("moneywise.browser-data.v1", "null");
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    render(<MoneyProvider><Probe /></MoneyProvider>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Existing saved data has not been replaced.");
+    expect(write).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("moneywise.browser-data.v1")).toBe("null");
+  });
+
+  it("does not echo an incoming tab update back into browser storage", async () => {
+    render(<MoneyProvider><Probe /></MoneyProvider>);
+    expect(await screen.findByText("0 entries; no goal")).toBeInTheDocument();
+    const write = vi.spyOn(Storage.prototype, "setItem");
+    write.mockClear();
+    const incoming = JSON.stringify({ entries: [], goal: { target: 200, date: "2026-12-20" } });
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: "moneywise.browser-data.v1", newValue: incoming })); });
+    expect(await screen.findByText("0 entries; goal saved")).toBeInTheDocument();
+    expect(write).not.toHaveBeenCalled();
+  });
+
   it("keeps the app usable when browser storage is blocked", async () => {
     vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw new Error("blocked"); });
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });

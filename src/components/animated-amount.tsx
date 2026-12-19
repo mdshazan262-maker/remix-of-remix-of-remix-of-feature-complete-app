@@ -4,8 +4,8 @@ import { formatINR } from "@/lib/money";
 
 /** Rupee amount that counts up or down to its new value instead of jumping. */
 export function AnimatedAmount({ value, maximumFractionDigits = 2 }: { value: number; maximumFractionDigits?: number }) {
-  const [shown, setShown] = useState(0);
-  const shownRef = useRef(0);
+  const [shown, setShown] = useState(value);
+  const shownRef = useRef(value);
 
   useEffect(() => {
     const from = shownRef.current;
@@ -16,7 +16,7 @@ export function AnimatedAmount({ value, maximumFractionDigits = 2 }: { value: nu
       return;
     }
 
-    const duration = 500;
+    const duration = 160;
     const start = performance.now();
     let frame = 0;
     const tick = (now: number) => {
